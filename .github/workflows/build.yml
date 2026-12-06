@@ -13,7 +13,6 @@ jobs:
           mkdir -p www assets
           for f in index.html app.js style.css logo.png; do [ -f "$f" ] && cp "$f" www/; done
           for f in icon-only.png icon-foreground.png icon-background.png; do [ -f "$f" ] && cp "$f" assets/; done
-          ls www assets
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -22,11 +21,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
-      - name: Copy libraries
+      - name: Build libraries
         run: |
           cp node_modules/html2pdf.js/dist/html2pdf.bundle.min.js www/
-          ls node_modules/docx/build
-          cp node_modules/docx/build/index.js www/docx.js
+          echo "export * from 'docx';" > docx-entry.js
+          npx --yes esbuild docx-entry.js --bundle --minify --format=iife --global-name=docx --platform=browser --outfile=www/docx.js
+          ls -la www
+          grep -c "index.html" www/index.html || true
+          grep -n "docx.js" www/index.html
       - run: npx cap add android
       - run: npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff'
       - name: Add permissions
