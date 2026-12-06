@@ -21,14 +21,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
-      - name: Build libraries
-        run: |
-          cp node_modules/html2pdf.js/dist/html2pdf.bundle.min.js www/
-          echo "export * from 'docx';" > docx-entry.js
-          npx --yes esbuild docx-entry.js --bundle --minify --format=iife --global-name=docx --platform=browser --outfile=www/docx.js
-          ls -la www
-          grep -c "index.html" www/index.html || true
-          grep -n "docx.js" www/index.html
+      - run: cp node_modules/html2pdf.js/dist/html2pdf.bundle.min.js www/
       - run: npx cap add android
       - run: npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff'
       - name: Add permissions
